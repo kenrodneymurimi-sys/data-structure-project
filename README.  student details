@@ -1,0 +1,203 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Student {
+    char name[50];
+    char reg[20];
+    char course[50];
+    struct Student *next;      // linked list pointer
+    struct Student *stackNext; // stack pointer
+};
+
+struct Student *head = NULL;
+struct Student *top = NULL;
+
+/* push deleted student to stack */
+void push(struct Student *s) {
+    s->stackNext = top;
+    top = s;
+}
+
+/* pop student from stack */
+struct Student* pop() {
+
+    if(top == NULL)
+        return NULL;
+
+    struct Student *temp = top;
+    top = top->stackNext;
+
+    return temp;
+}
+
+/* add student */
+void addStudent() {
+
+    struct Student *newNode;
+
+    newNode = (struct Student*)malloc(sizeof(struct Student));
+
+    printf("Enter student name: ");
+    scanf("%s", newNode->name);
+
+    printf("Enter registration number: ");
+    scanf("%s", newNode->reg);
+
+    printf("Enter course: ");
+    scanf("%s", newNode->course);
+
+    newNode->next = head;
+    newNode->stackNext = NULL;
+
+    head = newNode;
+
+    printf("Student added successfully.\n");
+}
+
+/* display students */
+void displayStudents() {
+
+    struct Student *temp = head;
+
+    if(head == NULL) {
+        printf("No students recorded.\n");
+        return;
+    }
+
+    printf("\nStudent Records\n");
+
+    while(temp != NULL) {
+
+        printf("Name: %s\n", temp->name);
+        printf("Reg No: %s\n", temp->reg);
+        printf("Course: %s\n\n", temp->course);
+
+        temp = temp->next;
+    }
+}
+
+/* search student */
+void searchStudent() {
+
+    char reg[20];
+    struct Student *temp = head;
+
+    printf("Enter registration number: ");
+    scanf("%s", reg);
+
+    while(temp != NULL) {
+
+        if(strcmp(temp->reg, reg) == 0) {
+
+            printf("\nStudent Found\n");
+            printf("Name: %s\n", temp->name);
+            printf("Course: %s\n", temp->course);
+            return;
+        }
+
+        temp = temp->next;
+    }
+
+    printf("Student not found.\n");
+}
+
+/* delete student */
+void deleteStudent() {
+
+    char reg[20];
+    struct Student *temp = head;
+    struct Student *prev = NULL;
+
+    printf("Enter registration number to delete: ");
+    scanf("%s", reg);
+
+    while(temp != NULL) {
+
+        if(strcmp(temp->reg, reg) == 0) {
+
+            if(prev == NULL)
+                head = temp->next;
+            else
+                prev->next = temp->next;
+
+            push(temp);
+
+            printf("Student deleted. You can undo it.\n");
+            return;
+        }
+
+        prev = temp;
+        temp = temp->next;
+    }
+
+    printf("Student not found.\n");
+}
+
+/* undo delete */
+void undoDelete() {
+
+    struct Student *node = pop();
+
+    if(node == NULL) {
+        printf("Nothing to undo.\n");
+        return;
+    }
+
+    node->next = head;
+    head = node;
+
+    printf("Delete undone.\n");
+}
+
+int main() {
+
+    int choice;
+
+    do {
+
+        printf("\n===== Student Record System =====\n");
+        printf("1. Add Student\n");
+        printf("2. Display Students\n");
+        printf("3. Search Student\n");
+        printf("4. Delete Student\n");
+        printf("5. Undo Delete\n");
+        printf("6. Exit\n");
+
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayStudents();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                deleteStudent();
+                break;
+
+            case 5:
+                undoDelete();
+                break;
+
+            case 6:
+                printf("Program closed.\n");
+                break;
+
+            default:
+                printf("Invalid option.\n");
+        }
+
+    } while(choice != 6);
+
+    return 0;
+}
